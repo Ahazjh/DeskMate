@@ -1,2 +1,2 @@
-f75a2eed12e19cc43a75cb0bcb0144e0ee7f873faa309ac94dcfe032e9db6973  DeskMate_1.2.3_x64-setup.exe
-1da8353783cfd9ad921ce608b230028f58f4765faab61c54a747aa1954e677f0  DeskMate_1.2.3_x64_portable.exe
+bdab1cc4336abc9573bcc7257a5b25f5c94572be30d4726e1149737df48ec5ff  DeskMate_1.3.0_x64-setup.exe
+4472cdf0070dcc2a3e705fa3e3368b926be7ce4f5b014b3fa6399e3b6566809d  DeskMate_1.3.0_x64_portable.exe
