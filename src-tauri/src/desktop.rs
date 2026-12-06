@@ -1899,6 +1899,35 @@ fn visible_surface_size(app: &AppHandle) -> Option<(f64, f64)> {
     fallback
 }
 
+/// 灵动岛聚合窗口专用尺寸：默认态是一条细长胶囊（比一行字略高），
+/// hover 时由前端把窗口动画放大成堆叠卡片。最小尺寸远小于普通便签的
+/// 220×220，允许用户自由缩放。
+fn island_window_specs() -> WindowSizeSpec {
+    WindowSizeSpec {
+        width: 218.0,
+        height: 32.0,
+        min_width: 180.0,
+        min_height: 28.0,
+    }
+}
+
+/// 没有历史位置时，把灵动岛放在屏幕水平居中、紧贴顶部（类似手机状态栏）。
+fn island_default_bounds(app: &AppHandle) -> Option<WindowBounds> {
+    let monitor = app.primary_monitor().ok().flatten()?;
+    let size = monitor.size();
+    let scale = monitor.scale_factor();
+    let width = (island_window_specs().width * scale).round() as u32;
+    let height = (island_window_specs().height * scale).round() as u32;
+    let x = (size.width.saturating_sub(width) / 2) as i32;
+    let y = (3.0 * scale).round() as i32;
+    Some(WindowBounds {
+        x,
+        y,
+        width,
+        height,
+    })
+}
+
 fn open_tile_window_now(
     app: &AppHandle,
     note_id: &str,
@@ -1908,7 +1937,17 @@ fn open_tile_window_now(
     let label = tile_window_label(note_id);
     let url = format!("index.html?view=tile&noteId={note_id}");
 
-    let specs = saved_surface_specs(app);
+    let is_island = note_id.starts_with("countdown:");
+    let specs = if is_island {
+        island_window_specs()
+    } else {
+        saved_surface_specs(app)
+    };
+    let bounds = if is_island && bounds.is_none() {
+        island_default_bounds(app)
+    } else {
+        bounds
+    };
 
     open_or_focus_window(
         app,
@@ -1924,6 +1963,15 @@ fn open_tile_window_now(
             bounds,
         },
     )
+}
+
+/// 关闭指定 noteId 对应的磁贴窗口（窗口不存在时静默成功）。
+pub fn close_tile_window(app: &AppHandle, note_id: &str) -> Result<(), AppError> {
+    let label = tile_window_label(note_id);
+    if let Some(window) = app.get_webview_window(&label) {
+        window.close()?;
+    }
+    Ok(())
 }
 
 fn toggle_tile_window_now(

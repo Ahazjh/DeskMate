@@ -8,6 +8,7 @@ import { AgendaWidgetWindow } from "./features/agenda/AgendaWidgetWindow";
 import { TileShowcase } from "./components/TileShowcase";
 import { ToastContainer } from "./components/Toast";
 import { tabToIndentListener } from "indent-textarea";
+import { restoreCountdownIsland } from "./features/countdown/restore";
 import { getConfig } from "./features/settings/api";
 import { applyTheme, isThemeRevealing, watchSystemTheme } from "./features/settings/theme";
 import type { AppConfig, ThemeOption } from "./features/settings/types";
@@ -54,6 +55,13 @@ function App() {
       void unlisten.then((fn) => fn());
     };
   }, []);
+
+  // 主窗口挂载后恢复聚合岛：pinned 倒计时存于前端 localStorage，
+  // Rust 启动阶段读不到，需由前端在启动时重新打开窗口。
+  useEffect(() => {
+    if (activeView !== "main") return;
+    void restoreCountdownIsland().catch(() => undefined);
+  }, [activeView]);
 
   useEffect(() => {
     const handleTab = (event: KeyboardEvent) => {

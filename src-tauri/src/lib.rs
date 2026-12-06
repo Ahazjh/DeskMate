@@ -6,6 +6,7 @@ pub mod updater;
 
 use locales::Locale;
 use services::agenda::AgendaState;
+use services::focus::{FocusSessionInput, FocusState};
 use services::notes::{default_store, AppConfig, AppError, Note, NoteMetadata, SaveNoteRequest};
 use services::reminders::ReminderState;
 use std::{env, fs, io::Write, path::PathBuf};
@@ -15,6 +16,31 @@ use tauri::{AppHandle, Emitter, Manager};
 fn app_name() -> Result<String, AppError> {
     let locale = Locale::from_tag(&default_store()?.load_config()?.locale);
     Ok(locales::app_name(locale).to_string())
+}
+
+#[tauri::command]
+fn focus_sessions(
+    state: tauri::State<'_, FocusState>,
+) -> Result<Vec<services::focus::FocusSession>, AppError> {
+    state.list()
+}
+
+#[tauri::command]
+fn focus_add(
+    state: tauri::State<'_, FocusState>,
+    input: FocusSessionInput,
+) -> Result<services::focus::FocusSession, AppError> {
+    state.add(input)
+}
+
+#[tauri::command]
+fn focus_remove(state: tauri::State<'_, FocusState>, id: String) -> Result<(), AppError> {
+    state.remove(&id)
+}
+
+#[tauri::command]
+fn focus_clear(state: tauri::State<'_, FocusState>) -> Result<(), AppError> {
+    state.clear()
 }
 
 #[tauri::command]
@@ -288,6 +314,7 @@ fn config_migrate_data_dir(app: AppHandle, new_data_dir: String) -> Result<AppCo
 
     app.state::<AgendaState>().rebind(new_path.as_path());
     app.state::<ReminderState>().rebind(new_path.as_path());
+    app.state::<FocusState>().rebind(new_path.as_path());
 
     let config = new_store.load_config()?;
     let _ = app.emit("config-changed", &config);
@@ -418,6 +445,11 @@ async fn toggle_tile_window(
 }
 
 #[tauri::command]
+fn close_tile_window(app: AppHandle, note_id: String) -> Result<(), AppError> {
+    desktop::close_tile_window(&app, &note_id)
+}
+
+#[tauri::command]
 async fn open_note_in_editor(app: AppHandle, note_id: String) -> Result<(), AppError> {
     desktop::show_main_window(&app)?;
     let _ = app.emit("open-note", &note_id);
@@ -507,6 +539,7 @@ pub fn run() {
                 .map(|store| store.data_dir().to_path_buf())
                 .unwrap_or_else(|_| std::env::temp_dir().join("deskmate"));
             app.manage(ReminderState::new(&agenda_data_dir));
+            app.manage(FocusState::new(agenda_data_dir.clone()));
             app.manage(AgendaState::new(agenda_data_dir));
 
             if let Ok(store) = default_store() {
@@ -537,6 +570,10 @@ pub fn run() {
         .on_window_event(desktop::handle_window_event)
         .invoke_handler(tauri::generate_handler![
             app_name,
+            focus_sessions,
+            focus_add,
+            focus_remove,
+            focus_clear,
             notes_list,
             notes_get,
             notes_search,
@@ -575,6 +612,7 @@ pub fn run() {
             start_window_drag_with_offset,
             open_tile_window,
             toggle_tile_window,
+            close_tile_window,
             open_note_in_editor,
             updater::commands::update_status,
             updater::commands::update_settings_get,

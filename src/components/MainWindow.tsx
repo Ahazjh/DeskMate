@@ -49,6 +49,7 @@ import type {
 } from "../features/update/types";
 import { BackgroundLayer } from "./BackgroundLayer";
 import { AgendaWorkspace } from "../features/agenda/AgendaWorkspace";
+import { FocusWorkspace } from "../features/focus/FocusWorkspace";
 import { POPUP_VIEWPORT_MARGIN, useViewportPopupPosition } from "./popupPosition";
 import { SlidingButtonGroup } from "./SlidingButtonGroup";
 import {
@@ -356,9 +357,10 @@ export function MainWindow({
     normalizeViewMode(initialConfig?.defaultViewMode ?? "split"),
   );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [workspace, setWorkspace] = useState<"notes" | "agenda">(() => {
+  const [workspace, setWorkspace] = useState<"notes" | "agenda" | "focus">(() => {
     if (typeof window === "undefined") return "notes";
-    return window.localStorage.getItem("deskmate.workspace") === "agenda" ? "agenda" : "notes";
+    const stored = window.localStorage.getItem("deskmate.workspace");
+    return stored === "agenda" || stored === "focus" ? stored : "notes";
   });
   useEffect(() => {
     window.localStorage.setItem("deskmate.workspace", workspace);
@@ -2012,6 +2014,10 @@ export function MainWindow({
                   value: "agenda" as const,
                   label: t("main.workspace.agenda", { defaultValue: "日程" }),
                 },
+                {
+                  value: "focus" as const,
+                  label: t("main.workspace.focus", { defaultValue: "专注" }),
+                },
               ].map((option) => (
                 <button
                   key={option.value}
@@ -2034,9 +2040,11 @@ export function MainWindow({
             <span className="text-[11px] text-ink-faint font-body truncate max-w-[240px] leading-none translate-y-px">
               {workspace === "agenda"
                 ? t("agenda.title", { defaultValue: "日程与待办" })
-                : title ||
-                  selectedNote?.preview ||
-                  t("common.untitledNote", { defaultValue: "无标题笔记" })}
+                : workspace === "focus"
+                  ? t("focus.title", { defaultValue: "专注计时" })
+                  : title ||
+                    selectedNote?.preview ||
+                    t("common.untitledNote", { defaultValue: "无标题笔记" })}
             </span>
           </div>
           <div className="flex items-center">
@@ -2205,6 +2213,8 @@ export function MainWindow({
         <div className="relative z-10 flex flex-1 min-h-0">
           {workspace === "agenda" ? (
             <AgendaWorkspace />
+          ) : workspace === "focus" ? (
+            <FocusWorkspace />
           ) : (
             <>
               <div

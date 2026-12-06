@@ -1783,7 +1783,6 @@ fn default_remember_surface_size() -> bool {
     true
 }
 
-
 fn default_split_scroll_sync() -> bool {
     true
 }
@@ -2553,13 +2552,25 @@ mod tests {
             .expect("create note");
 
         // 标题命中
-        assert_eq!(store.search_notes("线性代数").expect("search"), vec![a.id.clone()]);
+        assert_eq!(
+            store.search_notes("线性代数").expect("search"),
+            vec![a.id.clone()]
+        );
         // 分类命中
-        assert_eq!(store.search_notes("课程笔记").expect("search"), vec![a.id.clone()]);
+        assert_eq!(
+            store.search_notes("课程笔记").expect("search"),
+            vec![a.id.clone()]
+        );
         // 正文命中
-        assert_eq!(store.search_notes("随机变量").expect("search"), vec![b.id.clone()]);
+        assert_eq!(
+            store.search_notes("随机变量").expect("search"),
+            vec![b.id.clone()]
+        );
         // 大小写不敏感
-        assert_eq!(store.search_notes("MATRIX").expect("search"), vec![a.id.clone()]);
+        assert_eq!(
+            store.search_notes("MATRIX").expect("search"),
+            vec![a.id.clone()]
+        );
     }
 
     #[test]

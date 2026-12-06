@@ -164,7 +164,8 @@
     },
     "workspace": {
       "notes": "笔记",
-      "agenda": "日程待办"
+      "agenda": "日程待办",
+      "focus": "专注"
     }
   },
   "noteMenu": {
@@ -797,7 +798,8 @@
       },
       "dailyTitle": "每日必做",
       "dailyPending": "还有 {{count}} 项未完成",
-      "dailyAllDone": "今天都做完了"
+      "dailyAllDone": "今天都做完了",
+      "nextCourse": "下一节"
     },
     "week": {
       "courseTag": "课",
@@ -827,5 +829,53 @@
       "custom": "自定义",
       "customHint": "选择任意日期"
     }
+  },
+  "focus": {
+    "focus.title": "专注计时",
+    "focus.subtitle": "每一段专注，都算数",
+    "focus.remaining": "剩余",
+    "focus.free": "自由计时",
+    "focus.freeShort": "自由",
+    "focus.titlePlaceholder": "在做什么？",
+    "focus.start": "开始",
+    "focus.pause": "暂停",
+    "focus.resume": "继续",
+    "focus.finish": "结束并记录",
+    "focus.saved": "已记录本次专注",
+    "focus.tooShort": "专注时间太短，未记录",
+    "focus.weekStats": "最近 7 天",
+    "focus.today": "今日",
+    "focus.week": "本周",
+    "focus.streak": "连续",
+    "focus.days": "天",
+    "focus.history": "专注记录",
+    "focus.clear": "清空",
+    "focus.empty": "还没有专注记录",
+    "focus.defaultTitle": "专注"
+  },
+  "countdown": {
+    "title": "倒计时磁贴",
+    "hint": "点图钉可钉到桌面",
+    "add": "添加",
+    "empty": "还没有倒计时",
+    "needTitle": "请填写名称",
+    "needDate": "请选择有效日期",
+    "titlePlaceholder": "如：期末考试",
+    "pin": "钉到桌面",
+    "remove": "删除"
+  },
+  "clipboard": {
+    "title": "剪贴板历史",
+    "hint": "纯本地保存",
+    "search": "搜索历史…",
+    "capture": "捕获剪贴板",
+    "clear": "清空",
+    "empty": "剪贴板是空的",
+    "captured": "已捕获剪贴板内容",
+    "copied": "已复制到剪贴板",
+    "emptyHistory": "还没有历史记录",
+    "copy": "复制",
+    "pin": "置顶",
+    "remove": "删除"
   }
 }

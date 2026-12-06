@@ -1,0 +1,469 @@
+/*
+ * 灵动岛聚合窗口 —— iOS 实时活动风格
+ *
+ * 默认态：一条细长胶囊，横向一行显示所有已固定倒计时的必要信息
+ *        （沙漏图标 + 天数大字 + 文字提示 + 标题），高度仅比一行字略高。
+ * hover 态：展开成垂直堆叠的毛玻璃卡片，显示日期、进度条、取消固定按钮。
+ * 颜色走主题 CSS 变量，深浅色主题自动适配。
+ */
+
+.island-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * 两阶段形变：先用 shrink 把当前内容整体缩到中心的一个小点，
+ * 再切到新形态，用 grow 从中心向外放大回正常比例。
+ * transform-origin 固定在中心，得到「由内向外展开」的观感。
+ */
+.island-morph {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.island-stage[data-phase="shrink"] .island-morph {
+  animation: island-shrink 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.island-stage[data-phase="grow"] .island-morph {
+  animation: island-grow 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes island-shrink {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.28);
+    opacity: 0.5;
+  }
+}
+
+@keyframes island-grow {
+  from {
+    transform: scale(0.28);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 两种视图都铺满窗口，靠 data-expanded 瞬时切换（动画由 morph 容器统一控制） */
+.island-compact,
+.island-window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.island-stage[data-expanded="false"] .island-window {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.island-stage[data-expanded="true"] .island-compact {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ===== 默认态：贴顶小胶囊，只显示最近一个倒计时 ===== */
+.island-compact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-ink) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-cloud) 10%, transparent);
+  box-shadow:
+    0 6px 20px color-mix(in srgb, var(--color-shadow-deep) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-cloud) 12%, transparent);
+  color: var(--color-cloud);
+}
+
+/* 胶囊只显示单个倒计时：数字紧凑、文字精简、标题占余宽 */
+.island-compact .island-compact-days {
+  font-size: 16px;
+}
+.island-compact .island-compact-hint {
+  font-size: 10px;
+}
+.island-compact .island-compact-title {
+  flex: 1;
+  max-width: none;
+}
+
+.island-compact-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-bamboo-light);
+  background: color-mix(in srgb, var(--color-bamboo-light) 18%, transparent);
+}
+
+.island-compact-days {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--island-accent, var(--color-bamboo-light));
+}
+
+.island-compact-hint {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--color-cloud) 85%, transparent);
+}
+
+.island-compact-title {
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  color: color-mix(in srgb, var(--color-cloud) 58%, transparent);
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== 展开态：垂直堆叠卡片（底部自然收尾，无硬边界） ===== */
+.island-window {
+  padding: 6px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/*
+ * 卡片固定高度、不参与 flex 伸缩——否则关闭一张后剩余卡片会被
+ * 拉伸填满容器。窗口高度由 JS 按卡片数精确设定（每张 68px + 6px 补白）。
+ */
+.island-card {
+  position: relative;
+  flex: none;
+  height: 62px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-ink) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-cloud) 10%, transparent);
+  box-shadow:
+    0 8px 26px color-mix(in srgb, var(--color-shadow-deep) 75%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-cloud) 12%, transparent);
+  color: var(--color-cloud);
+  cursor: default;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.island-card:hover {
+  transform: translateY(-2px) scale(1.012);
+  border-color: color-mix(in srgb, var(--island-accent) 45%, transparent);
+  box-shadow:
+    0 14px 34px color-mix(in srgb, var(--color-shadow-deep) 90%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--island-accent) 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-cloud) 18%, transparent);
+  z-index: 2;
+}
+
+.island-sheen {
+  position: absolute;
+  inset: -60% -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    color-mix(in srgb, var(--color-cloud) 14%, transparent) 49%,
+    color-mix(in srgb, var(--color-cloud) 2%, transparent) 57%,
+    transparent 66%
+  );
+  transform: translateX(-75%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.island-card:hover .island-sheen {
+  opacity: 1;
+  animation: island-sheen 1.6s ease-in-out infinite;
+}
+
+@keyframes island-sheen {
+  0%,
+  12% {
+    transform: translateX(-75%);
+  }
+  62%,
+  100% {
+    transform: translateX(75%);
+  }
+}
+
+.island-icon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--island-accent) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--island-accent) 35%, transparent);
+  color: var(--island-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--island-accent) 22%, transparent);
+}
+
+.island-icon::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--island-accent) 55%, transparent);
+  opacity: 0;
+  transform: scale(0.9);
+  animation: island-ring 2.4s ease-out infinite;
+}
+
+.island-card[data-urgent="true"] .island-icon::after {
+  animation-duration: 1.3s;
+}
+
+@keyframes island-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.island-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.island-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.island-days {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--island-accent);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 220ms ease;
+}
+
+.island-card:hover .island-days {
+  transform: scale(1.08);
+  transform-origin: left center;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--island-accent) 60%, transparent);
+}
+
+.island-hint {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--color-cloud) 82%, transparent);
+  white-space: nowrap;
+}
+
+.island-title {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--color-cloud) 66%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.island-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.island-date {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  color: color-mix(in srgb, var(--color-cloud) 46%, transparent);
+  white-space: nowrap;
+}
+
+.island-progress {
+  flex: 1;
+  height: 3px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-cloud) 14%, transparent);
+}
+
+.island-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--island-accent);
+  transition: width 320ms ease;
+}
+
+.island-close {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: color-mix(in srgb, var(--color-cloud) 70%, transparent);
+  background: color-mix(in srgb, var(--color-cloud) 12%, transparent);
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.island-close:hover {
+  background: color-mix(in srgb, var(--island-accent) 30%, transparent);
+  color: var(--color-cloud);
+  transform: rotate(90deg);
+}
+
+.island-empty {
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-cloud) 55%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 80%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-cloud) 18%, transparent);
+}
+
+/* ===== 四角缩放手柄：hover 窗口时淡入 ===== */
+.island-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.island-stage:hover .island-handle {
+  opacity: 0.85;
+}
+
+.island-handle::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-color: color-mix(in srgb, var(--color-cloud) 72%, transparent);
+  border-style: solid;
+}
+
+.island-handle[data-corner="nw"] {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.island-handle[data-corner="nw"]::after {
+  top: 2px;
+  left: 2px;
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: 6px;
+}
+
+.island-handle[data-corner="ne"] {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.island-handle[data-corner="ne"]::after {
+  top: 2px;
+  right: 2px;
+  border-width: 1px 1px 0 0;
+  border-top-right-radius: 6px;
+}
+
+.island-handle[data-corner="sw"] {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.island-handle[data-corner="sw"]::after {
+  bottom: 2px;
+  left: 2px;
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 6px;
+}
+
+.island-handle[data-corner="se"] {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+.island-handle[data-corner="se"]::after {
+  bottom: 2px;
+  right: 2px;
+  border-width: 0 1px 1px 0;
+  border-bottom-right-radius: 6px;
+}
+
+/* 尊重系统的减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  .island-sheen,
+  .island-icon::after,
+  .island-stage[data-phase="shrink"] .island-morph,
+  .island-stage[data-phase="grow"] .island-morph {
+    animation: none !important;
+  }
+  .island-card,
+  .island-compact,
+  .island-window,
+  .island-days,
+  .island-close,
+  .island-progress-fill {
+    transition-duration: 1ms !important;
+  }
+}

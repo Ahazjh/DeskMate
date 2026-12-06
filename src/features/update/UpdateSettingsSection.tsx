@@ -355,7 +355,6 @@ export function UpdateSettingsSection({
     });
   };
 
-
   const handleCheck = async () => {
     setBusyAction("checking");
     setNotice(null);
@@ -489,9 +488,7 @@ export function UpdateSettingsSection({
       const cancelled = getUpdateErrorCode(error) === "updateDownloadCancelled";
       setNotice({
         tone: cancelled ? "idle" : "error",
-        text: cancelled
-          ? t("settings.update.cancelled", { defaultValue: "下载已取消" })
-          : message,
+        text: cancelled ? t("settings.update.cancelled", { defaultValue: "下载已取消" }) : message,
       });
       setDownloadProgress(null);
       try {
@@ -681,7 +678,6 @@ export function UpdateSettingsSection({
                 className="grid grid-cols-1"
               />
             </div>
-
           </>
         ) : (
           <>
@@ -910,9 +906,9 @@ function UpdateToggleRow({ label, checked, disabled = false, onChange }: UpdateT
 function getSourceLabel(
   source: DownloadSourceUsed | null | undefined,
   t: ReturnType<typeof useTranslation>["t"],
-) {
+): string | null {
   if (source === "github") {
-    return t("settings.update.source.github", { defaultValue: "GitHub" });
+    return String(t("settings.update.source.github", { defaultValue: "GitHub" }));
   }
   return null;
 }

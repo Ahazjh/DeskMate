@@ -164,7 +164,8 @@
     },
     "workspace": {
       "notes": "Notes",
-      "agenda": "Agenda"
+      "agenda": "Agenda",
+      "focus": "Focus"
     }
   },
   "noteMenu": {
@@ -797,7 +798,8 @@
       },
       "dailyTitle": "Daily tasks",
       "dailyPending": "{{count}} left to do",
-      "dailyAllDone": "All done for today"
+      "dailyAllDone": "All done for today",
+      "nextCourse": "Next up"
     },
     "week": {
       "courseTag": "Class",
@@ -827,5 +829,53 @@
       "custom": "Custom",
       "customHint": "Pick any date"
     }
+  },
+  "focus": {
+    "focus.title": "Focus Timer",
+    "focus.subtitle": "Every minute of focus counts",
+    "focus.remaining": "Left",
+    "focus.free": "Free timing",
+    "focus.freeShort": "Free",
+    "focus.titlePlaceholder": "What are you working on?",
+    "focus.start": "Start",
+    "focus.pause": "Pause",
+    "focus.resume": "Resume",
+    "focus.finish": "Finish & Save",
+    "focus.saved": "Focus session saved",
+    "focus.tooShort": "Too short to save",
+    "focus.weekStats": "Last 7 days",
+    "focus.today": "Today",
+    "focus.week": "This week",
+    "focus.streak": "Streak",
+    "focus.days": "d",
+    "focus.history": "Sessions",
+    "focus.clear": "Clear",
+    "focus.empty": "No focus sessions yet",
+    "focus.defaultTitle": "Focus"
+  },
+  "countdown": {
+    "title": "Countdown Tiles",
+    "hint": "Pin to place on desktop",
+    "add": "Add",
+    "empty": "No countdowns yet",
+    "needTitle": "Enter a title",
+    "needDate": "Pick a valid date",
+    "titlePlaceholder": "e.g. Final exam",
+    "pin": "Pin to desktop",
+    "remove": "Remove"
+  },
+  "clipboard": {
+    "title": "Clipboard History",
+    "hint": "Stored locally",
+    "search": "Search history…",
+    "capture": "Capture",
+    "clear": "Clear",
+    "empty": "Clipboard is empty",
+    "captured": "Clipboard captured",
+    "copied": "Copied to clipboard",
+    "emptyHistory": "No history yet",
+    "copy": "Copy",
+    "pin": "Pin",
+    "remove": "Remove"
   }
 }

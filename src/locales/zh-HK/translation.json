@@ -164,7 +164,8 @@
     },
     "workspace": {
       "notes": "筆記",
-      "agenda": "日程待辦"
+      "agenda": "日程待辦",
+      "focus": "專注"
     }
   },
   "noteMenu": {
@@ -778,7 +779,8 @@
       },
       "dailyTitle": "每日必做",
       "dailyPending": "還有 {{count}} 項未完成",
-      "dailyAllDone": "今天都做完了"
+      "dailyAllDone": "今天都做完了",
+      "nextCourse": "下一節"
     },
     "week": {
       "courseTag": "課",
@@ -808,5 +810,53 @@
       "custom": "自訂",
       "customHint": "選擇任意日期"
     }
+  },
+  "focus": {
+    "focus.title": "專注計時",
+    "focus.subtitle": "每一段專注，都算數",
+    "focus.remaining": "剩餘",
+    "focus.free": "自由計時",
+    "focus.freeShort": "自由",
+    "focus.titlePlaceholder": "在做什麼？",
+    "focus.start": "開始",
+    "focus.pause": "暫停",
+    "focus.resume": "繼續",
+    "focus.finish": "結束並記錄",
+    "focus.saved": "已記錄本次專注",
+    "focus.tooShort": "專注時間太短，未記錄",
+    "focus.weekStats": "最近 7 天",
+    "focus.today": "今日",
+    "focus.week": "本週",
+    "focus.streak": "連續",
+    "focus.days": "天",
+    "focus.history": "專注記錄",
+    "focus.clear": "清空",
+    "focus.empty": "還沒有專注記錄",
+    "focus.defaultTitle": "專注"
+  },
+  "countdown": {
+    "title": "倒數磁貼",
+    "hint": "點圖釘可釘到桌面",
+    "add": "新增",
+    "empty": "還沒有倒數",
+    "needTitle": "請填寫名稱",
+    "needDate": "請選擇有效日期",
+    "titlePlaceholder": "如：期末考試",
+    "pin": "釘到桌面",
+    "remove": "刪除"
+  },
+  "clipboard": {
+    "title": "剪貼簿記錄",
+    "hint": "純本機儲存",
+    "search": "搜尋記錄…",
+    "capture": "擷取剪貼簿",
+    "clear": "清空",
+    "empty": "剪貼簿是空的",
+    "captured": "已擷取剪貼簿內容",
+    "copied": "已複製到剪貼簿",
+    "emptyHistory": "還沒有記錄",
+    "copy": "複製",
+    "pin": "置頂",
+    "remove": "刪除"
   }
 }

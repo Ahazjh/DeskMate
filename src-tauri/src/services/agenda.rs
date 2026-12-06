@@ -769,7 +769,10 @@ fn normalize_timetable_settings(input: TimetableSettings) -> Result<TimetableSet
         if period_times.len() >= MAX_PERIODS_PER_DAY as usize {
             break;
         }
-        if period_times.iter().any(|existing| existing.period == item.period) {
+        if period_times
+            .iter()
+            .any(|existing| existing.period == item.period)
+        {
             continue;
         }
         let start = normalize_clock(&item.start).ok_or_else(|| {
